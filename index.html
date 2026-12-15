@@ -137,8 +137,8 @@
   @media (prefers-color-scheme: dark){.sum-pill.active{color:#0f1510}}
   /* ---------- Showing chips as menus (switch filters from the sticky panel) ---------- */
   .sum-menu-wrap{position:relative;display:inline-block}
-  .sum-pill.as-menu{cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:5px}
-  .sum-pill .chev{font-size:10px;opacity:.75}
+  .sum-pill.as-menu{cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 13px}
+  .sum-pill .chev{font-size:16px;font-weight:700;opacity:.9;line-height:1}
   .sum-menu{
     position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:215px;
     background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
@@ -326,7 +326,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261215.2154';
+var BUILD = '20261215.2156';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
