@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#edf1ea">
+<title>Cabin Care Checklist</title>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+  :root{
+    --bg:#edf1ea; --surface:#ffffff; --surface-2:#f4f7f1;
+    --ink:#1c2a1f; --dim:#57685a; --border:#d2dccf;
+    --accent:#2e5c3e; --accent-soft:#dcead9;
+    --gold:#8a6d2f; --gold-soft:#f3ead2; --danger:#8a3b2e;
+    --radius:16px;
+    --shadow:0 1px 2px rgba(28,42,31,.06),0 8px 24px rgba(28,42,31,.06);
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,Georgia,serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1510; --surface:#1a241b; --surface-2:#212d22;
+      --ink:#e9f0e7; --dim:#a9bba9; --border:#334335;
+      --accent:#86c193; --accent-soft:#2a3d2c;
+      --gold:#d9b96a; --gold-soft:#38301c; --danger:#e39a8a;
+      --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.5; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 56px}
+  h1,h2,.serif{font-family:var(--serif)}
+  /* ---------- hero ---------- */
+  .hero{margin:0 0 6px}
+  .hero img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:20px;box-shadow:var(--shadow);display:block}
+  .hero figcaption{text-align:right;font-size:12px;color:var(--dim);margin-top:6px}
+  h1{font-size:36px;line-height:1.1;letter-spacing:-.01em;margin:18px 0 8px;font-weight:700}
+  @media (min-width:640px){h1{font-size:48px}}
+  .intro{font-size:18px;color:var(--dim);max-width:62ch;margin:0 0 22px}
+  .intro strong{color:var(--ink)}
+  /* ---------- principle cards ---------- */
+  .principles{display:grid;grid-template-columns:1fr;gap:12px;margin:0 0 20px}
+  @media (min-width:640px){.principles{grid-template-columns:1fr 1fr 1fr}}
+  .principle{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 18px}
+  .principle .num{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--accent);line-height:1}
+  .principle h3{font-family:var(--serif);font-size:19px;margin:6px 0 4px}
+  .principle p{margin:0;font-size:14px;color:var(--dim)}
+  /* ---------- sticky toolbar ---------- */
+  .toolbar{
+    position:sticky;top:10px;z-index:20;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px 16px 10px;margin:0 0 14px;
+  }
+  .toolbar-top{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between}
+  .progress-block{flex:1 1 260px;min-width:220px}
+  .progress-label{display:flex;justify-content:space-between;font-size:14px;color:var(--dim);margin-bottom:6px}
+  .progress-label strong{color:var(--ink)}
+  .progress-track{height:8px;border-radius:999px;background:var(--surface-2);border:1px solid var(--border);overflow:hidden}
+  .progress-fill{height:100%;background:var(--accent);border-radius:999px;width:0;transition:width .3s ease}
+  .toolbar-actions{display:flex;gap:8px}
+  button{font:inherit;cursor:pointer}
+  .btn{
+    border:1px solid var(--border);background:var(--surface-2);color:var(--ink);
+    font-size:14px;font-weight:600;border-radius:10px;padding:8px 14px;min-height:40px;
+  }
+  .btn.solid{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.btn.solid{color:#0f1510}}
+  .btn.armed{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn:disabled{opacity:.45;cursor:default}
+  .showing{
+    display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+    border-top:1px solid var(--border);margin-top:12px;padding-top:10px;font-size:13px;
+  }
+  .showing .lbl{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--dim);font-size:12px}
+  .sum-pill{border-radius:999px;padding:2px 10px;font-weight:600;background:var(--surface-2);border:1px solid var(--border);color:var(--ink)}
+  .sum-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){.sum-pill.active{color:#0f1510}}
+  .showing .count{color:var(--dim)}
+  .show-everything{margin-left:auto;border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px 6px;text-decoration:underline}
+  .sync-note{font-size:12px;color:var(--dim);margin:8px 0 2px}
+  .sync-note button{border:none;background:none;color:var(--accent);font-weight:700;font-size:12px;padding:0;text-decoration:underline}
+  /* ---------- filter pills ---------- */
+  .filters{margin:0 0 6px}
+  .pill-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+  .pill-row .who-lbl{text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--dim);font-size:12px;margin-right:2px}
+  .pill{
+    display:inline-flex;align-items:center;gap:7px;
+    border-radius:999px;padding:6px 14px;min-height:36px;
+    font-size:14px;font-weight:600;
+    background:var(--surface);border:1px solid var(--border);color:var(--ink);
+  }
+  .pill .badge{background:var(--accent-soft);color:var(--accent);font-size:12px;font-weight:700;border-radius:999px;padding:0 6px;line-height:1.5}
+  .pill[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .pill[aria-pressed="true"] .badge{background:rgba(255,255,255,.25);color:#fff}
+  @media (prefers-color-scheme: dark){
+    .pill[aria-pressed="true"]{color:#0f1510}
+    .pill[aria-pressed="true"] .badge{background:rgba(0,0,0,.22);color:#0f1510}
+  }
+  /* ---------- sections ---------- */
+  section.blk{margin:26px 0 0}
+  .sec-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .sec-head h2{font-size:24px;margin:0;font-weight:700}
+  .tag-pill{background:var(--gold-soft);color:var(--gold);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;border-radius:999px;padding:2px 10px}
+  .sec-head .n{margin-left:auto;font-size:14px;color:var(--dim)}
+  .sec-intro{font-size:15px;color:var(--dim);max-width:68ch;margin:6px 0 12px}
+  .callout{background:var(--gold-soft);color:var(--ink);border-radius:12px;padding:10px 14px;font-size:14px;margin:0 0 12px}
+  .callout strong{color:var(--gold)}
+  .list-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .list-card.gold{border-color:var(--gold)}
+  ul.tasks{list-style:none;margin:0;padding:0}
+  li.task{padding:14px 16px}
+  li.task + li.task{border-top:1px solid var(--border)}
+  .task-grid{display:grid;grid-template-columns:1fr;gap:8px}
+  @media (min-width:640px){.task-grid{grid-template-columns:1fr 218px;gap:18px}}
+  .task-main{display:flex;gap:12px;align-items:flex-start}
+  .task-main input[type="checkbox"]{width:22px;height:22px;flex:0 0 auto;margin:1px 0 0;accent-color:var(--accent);cursor:pointer}
+  .task-title{font-weight:600}
+  .task.done .task-title{color:var(--dim);text-decoration:line-through;text-decoration-thickness:1px}
+  .task-detail{font-size:14px;color:var(--dim);max-width:56ch;margin-top:2px}
+  .who-col{margin-left:34px}
+  @media (min-width:640px){.who-col{margin-left:0}}
+  .who-col .who-lbl{display:block;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--dim);font-size:12px;margin-bottom:4px}
+  select,input[type="text"],textarea{
+    font-size:16px;font-family:inherit;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+    padding:8px 10px;width:100%;
+  }
+  select:focus,input[type="text"]:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .who-actions{display:flex;gap:14px;margin-top:6px}
+  .text-btn{border:none;background:none;padding:2px 0;font-size:14px;font-weight:600}
+  .text-btn.edit{color:var(--accent)}
+  .text-btn.remove{color:var(--danger)}
+  .delegate-name{margin-top:8px;display:none}
+  .delegate-name.show{display:block}
+  .inline-box{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px 14px;margin:10px 0 2px 34px}
+  .inline-box label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:8px 0 4px}
+  .inline-box label:first-child{margin-top:0}
+  .inline-box .row-btns{display:flex;gap:8px;margin-top:10px}
+  .inline-box p{margin:0 0 4px;font-size:14px}
+  .btn.danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .empty-note{background:var(--surface);border:1px dashed var(--border);border-radius:var(--radius);padding:18px;text-align:center;color:var(--dim);font-size:15px;margin-top:26px}
+  /* ---------- add / park ---------- */
+  .form-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:26px}
+  .form-card.dashed{border-style:dashed}
+  .form-card h2{font-size:22px;margin:0 0 4px}
+  .form-card .hint{font-size:14px;color:var(--dim);margin:0 0 12px}
+  .form-card label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:10px 0 4px}
+  .form-card .btn{margin-top:14px}
+  footer{margin-top:34px;text-align:center;font-size:14px;color:var(--dim)}
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);
+    background:var(--ink);color:var(--bg);font-size:14px;font-weight:600;
+    padding:10px 18px;border-radius:999px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .25s ease,transform .25s ease;z-index:50;
+    max-width:88vw;text-align:center;
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <figure class="hero">
+    <img src="hero.jpg" alt="Watercolor illustration of a wood cabin with a wide deck in the Sierra foothills at sunset">
+    <figcaption>Watercolor illustration — a foothill cabin like yours, not a photo of the place itself.</figcaption>
+  </figure>
+
+  <h1>Cabin Care Checklist</h1>
+  <p class="intro">One shared list for the Fiddletown cabin. Every task gets an <strong>owner</strong>, checks save as you make them, and what one of you checks off, <strong>the other sees</strong> — the same list on every phone, no accounts, no nagging.</p>
+
+  <div class="principles">
+    <div class="principle"><div class="num">1</div><h3>The list asks, not a person</h3><p>Chores live here, not in anyone's head — nobody has to nag, and nobody gets nagged.</p></div>
+    <div class="principle"><div class="num">2</div><h3>Every task gets an owner</h3><p>A task with a name on it gets done. Unassigned is a choice too — it means the task waits.</p></div>
+    <div class="principle"><div class="num">3</div><h3>New items go on the list</h3><p>Spot something? Put it here instead of mentioning it in passing. The list remembers.</p></div>
+  </div>
+
+  <div class="toolbar" id="toolbar">
+    <div class="toolbar-top">
+      <div class="progress-block">
+        <div class="progress-label"><span id="progress-text"><strong>0 of 50</strong> checked off</span><span id="progress-pct">0%</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn" id="clear-checks" type="button">Clear checks</button>
+        <button class="btn solid" id="copy-list" type="button">Copy the checklist</button>
+      </div>
+    </div>
+    <div class="showing" id="showing"></div>
+    <p class="sync-note" id="sync-note">Connecting to the shared list…</p>
+  </div>
+
+  <nav class="filters" aria-label="Filters">
+    <div class="pill-row" id="section-pills"></div>
+    <div class="pill-row" id="who-pills"></div>
+  </nav>
+
+  <main id="list-root"></main>
+
+  <div class="form-card">
+    <h2>Add an item</h2>
+    <p class="hint">It lands on the shared list for both of you, unassigned until someone takes it.</p>
+    <label for="add-section">Section</label>
+    <select id="add-section"></select>
+    <label for="add-title">Item</label>
+    <input type="text" id="add-title" placeholder="What needs doing?" autocomplete="off">
+    <label for="add-detail">Detail (optional)</label>
+    <textarea id="add-detail" rows="2" placeholder="Anything worth knowing about it"></textarea>
+    <button class="btn solid" id="add-btn" type="button">Add to the list</button>
+  </div>
+
+  <div class="form-card dashed">
+    <h2>Park it here</h2>
+    <p class="hint">Not sure where it belongs? Park it — it goes on Open items, and you can sort it out later.</p>
+    <label for="park-title">Item</label>
+    <input type="text" id="park-title" placeholder="Something to not forget…" autocomplete="off">
+    <button class="btn" id="park-btn" type="button">Park it</button>
+  </div>
+
+  <footer>Fiddletown cabin · Recurring chores merged with Cabin Buddy's lists — one list, no duplicates.</footer>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+var BUILD = '20261215.1935';
+var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
+var SECTIONS = [
+  { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
+  { key: 'spot',      label: 'Spot it — do it then', tag: 'As needed',             intro: 'Not on a schedule — when you see it, do it then, while it is still small.' },
+  { key: 'daily',     label: "Every day you're here", tag: 'Daily reset',          intro: 'The small resets that keep a cabin day feeling caught up.' },
+  { key: 'weekly',    label: 'Weekly',               tag: 'Every week',            intro: 'Once a week while you are here — trash, water, wood, and a look around.' },
+  { key: 'monthly',   label: 'Monthly',              tag: 'Once a month',          intro: 'Once a month, whether it feels due or not.' },
+  { key: 'quarterly', label: 'Quarterly',            tag: 'Four times a year',     intro: 'The slow systems — filters, gutters, the deck — four times a year keeps each job small.' },
+  { key: 'seasonal',  label: 'Seasonal',             tag: 'By the season',         intro: 'Timed to the Sierra year — fire season, freeze season, wood season.' },
+  { key: 'departure', label: 'Before you leave',     tag: 'Closing up',            intro: 'Closing up so the next arrival is an easy one.' },
+  { key: 'open',      label: 'Open items',           tag: 'One-offs — not recurring', intro: '' }
+];
+var WHO_ALL = 'Anyone';
+var ASSIGNEES = ['Dave', 'Nan', 'Either of us', 'Delegate', 'Unassigned'];
+var SEED_TASKS = [{"assignee":"Either of us","delegateName":"","detail":"Open windows, check under sinks and around the water heater and pressure tank, look for mouse signs or anything off.","done":false,"id":1,"section":"arrival","sortOrder":0,"title":"Air the house out and do a smell-and-leak check"},{"assignee":"Dave","delegateName":"","detail":"Ecobee “Main Floor” — bring it up (or down) from the away setting.","done":false,"id":2,"section":"arrival","sortOrder":1,"title":"Set the thermostat for being home"},{"assignee":"Unassigned","delegateName":"","detail":"Run a tap, confirm normal pressure and that hot water comes up — an early warning for well, pump, or tank trouble.","done":false,"id":3,"section":"arrival","sortOrder":2,"title":"Check water pressure and hot water"},{"assignee":"Unassigned","delegateName":"","detail":"Toss anything past it, note what's needed, ice maker on if you use it.","done":false,"id":4,"section":"arrival","sortOrder":3,"title":"Check the fridge and pantry"},{"assignee":"Unassigned","delegateName":"","detail":"Temperature, water level, cover condition — and whether it needs treatment before first use (weekly treatment below).","done":false,"id":5,"section":"arrival","sortOrder":4,"title":"Check the hot tub"},{"assignee":"Unassigned","delegateName":"","detail":"Branches down, gutters overflowing, anything the weather or wildlife did while you were away.","done":false,"id":6,"section":"arrival","sortOrder":5,"title":"Walk the deck and perimeter"},{"assignee":"Dave","delegateName":"","detail":"Don't let it set. Blot first, then the carpet cleaner while it's fresh.","done":false,"id":7,"section":"spot","sortOrder":0,"title":"Carpet cleaner on stains, dirty spots, and cat barf — as soon as noticed"},{"assignee":"Unassigned","delegateName":"","detail":"Grit, litter tracked out, mystery crumbs — a quick pass then, not a full-house vacuum.","done":false,"id":8,"section":"spot","sortOrder":1,"title":"Vacuum floors whenever anything unusual is spotted on them"},{"assignee":"Unassigned","delegateName":"","detail":"The spotted pane, not every window in the house.","done":false,"id":9,"section":"spot","sortOrder":2,"title":"Clean windows when obvious spots are visible"},{"assignee":"Unassigned","delegateName":"","detail":"Out to the main bin — don't let it overflow onto the counter.","done":false,"id":10,"section":"spot","sortOrder":3,"title":"Empty the recycle bin when full"},{"assignee":"Unassigned","delegateName":"","detail":"Break the pile down before it takes over a corner. Permissible burn day only, barrel attended, water at hand.","done":false,"id":11,"section":"spot","sortOrder":4,"title":"Burn / incinerate cardboard when it accumulates"},{"assignee":"Unassigned","delegateName":"","detail":"Spot-clean marks as they show — Trex usually wants soap, water, and a soft brush, not a pressure washer up close.","done":false,"id":12,"section":"spot","sortOrder":5,"title":"Clean stains on the Trex deck boards"},{"assignee":"Unassigned","delegateName":"","detail":"Deadhead and shape when it gets leggy or flops over the deck edge — light trim, not into old wood.","done":false,"id":13,"section":"spot","sortOrder":6,"title":"Trim the lavender when needed"},{"assignee":"Unassigned","delegateName":"","detail":"Daily while the cat's at the cabin — bag it and out to the trash, not left by the door.","done":false,"id":14,"section":"daily","sortOrder":0,"title":"Empty the litter box"},{"assignee":"Unassigned","delegateName":"","detail":"About 10–15 minutes after washing — knives back in the block, rack clear for the next round.","done":false,"id":15,"section":"daily","sortOrder":1,"title":"Empty the knife drying rack once knives are dry"},{"assignee":"Unassigned","delegateName":"","detail":"Knives, the dish towel by the sink, anything on the counter from last night — away in the morning.","done":false,"id":16,"section":"daily","sortOrder":2,"title":"Put away items left out to dry overnight"},{"assignee":"Unassigned","delegateName":"","detail":"When the clean cycle's done, so dirty dishes can go straight in instead of stacking in the sink.","done":false,"id":17,"section":"daily","sortOrder":3,"title":"Empty the dishwasher"},{"assignee":"Unassigned","delegateName":"","detail":"Republic Services picks up Thursdays, usually by 9:30 AM. Bins out Wednesday night or first thing Thursday; bins back in after pickup.","done":false,"id":18,"section":"weekly","sortOrder":0,"title":"Trash to the curb — Thursday"},{"assignee":"Unassigned","delegateName":"","detail":"Test and dose the water on the weekly cycle — sanitizer and balance per the products you keep at the cabin.","done":false,"id":19,"section":"weekly","sortOrder":1,"title":"Hot tub treatment"},{"assignee":"Unassigned","delegateName":"","detail":"Quick look weekly — rinse if they're loading up; the full wash is monthly, below.","done":false,"id":20,"section":"weekly","sortOrder":2,"title":"Check the hot tub filters"},{"assignee":"Unassigned","delegateName":"","detail":"Broom the deck boards and steps, then a long-handled brush or broom for webs under the eaves and around the porch light.","done":false,"id":21,"section":"weekly","sortOrder":3,"title":"Sweep the outside deck and clear spider webs from the eaves"},{"assignee":"Unassigned","delegateName":"","detail":"A pass along your stretch of street frontage — litter, fallen branches, anything that blew in.","done":false,"id":22,"section":"weekly","sortOrder":4,"title":"Street cleanup"},{"assignee":"Unassigned","delegateName":"","detail":"Leftovers past their day out, condiments checked, a wipe of the sticky shelf.","done":false,"id":23,"section":"weekly","sortOrder":5,"title":"Fridge tidy and food check"},{"assignee":"Unassigned","delegateName":"","detail":"Restock the inside pile from the woodpile so a cold evening never starts with a trip outside in the dark.","done":false,"id":24,"section":"weekly","sortOrder":6,"title":"Bring in firewood and top up kindling"},{"assignee":"Unassigned","delegateName":"","detail":"Filters out, proper wash and rinse, back in once clean. (The weekly item is just the check — this is the wash.)","done":false,"id":25,"section":"monthly","sortOrder":0,"title":"Hot tub filter wash"},{"assignee":"Unassigned","delegateName":"","detail":"Swap it if it's grey. Note the size on the list here once, so replacements are a grab-and-go: size ______.","done":false,"id":26,"section":"monthly","sortOrder":1,"title":"Check the HVAC filter"},{"assignee":"Unassigned","delegateName":"","detail":"Keeps traps from drying out and catches a slow drip while it's still a drip.","done":false,"id":27,"section":"monthly","sortOrder":2,"title":"Run water in rarely used drains and check under sinks"},{"assignee":"Unassigned","delegateName":"","detail":"Read the tank gauge; order a fill before it becomes urgent — especially heading into winter.","done":false,"id":28,"section":"monthly","sortOrder":3,"title":"Check the propane level"},{"assignee":"Unassigned","delegateName":"","detail":"Button-test each one; swap batteries once a year whether they need it or not.","done":false,"id":29,"section":"monthly","sortOrder":4,"title":"Test smoke and CO alarms"},{"assignee":"Unassigned","delegateName":"","detail":"The 10-inch sediment stage on Cabin Buddy's schedule. Note the date changed here once it's a habit: last changed ______.","done":false,"id":30,"section":"quarterly","sortOrder":0,"title":"Change the cabin water filtration filters"},{"assignee":"Unassigned","delegateName":"","detail":"Needles hold moisture against the roof and are fuel in fire season — quarterly keeps the job small.","done":false,"id":31,"section":"quarterly","sortOrder":1,"title":"Clear gutters and roof valleys of pine needles"},{"assignee":"Unassigned","delegateName":"","detail":"Loose boards, wobbly rails, popped fasteners on the Trex — fix or move it to Open Items below.","done":false,"id":32,"section":"quarterly","sortOrder":2,"title":"Inspect the deck, steps, and railings"},{"assignee":"Unassigned","delegateName":"","detail":"Spring into early summer: weeds and dry grass cut back around the cabin for defensible space, before it cures.","done":false,"id":33,"section":"seasonal","sortOrder":0,"title":"Fire-season weed clearance"},{"assignee":"Unassigned","delegateName":"","detail":"Fall and winter, when leaves are down: pile and burn on permissible burn days only, piles attended, cleared ground around them.","done":false,"id":34,"section":"seasonal","sortOrder":1,"title":"Leaf burn piles"},{"assignee":"Unassigned","delegateName":"","detail":"Season's wood in and under cover, kindling box filled, inside rack ready.","done":false,"id":35,"section":"seasonal","sortOrder":2,"title":"Woodpile: stack, split, and cover before winter"},{"assignee":"Unassigned","delegateName":"","detail":"Hoses drained and stored, hose bibs covered, pipes in cold spots checked before the first hard freeze.","done":false,"id":36,"section":"seasonal","sortOrder":3,"title":"Freeze prep in the fall"},{"assignee":"Unassigned","delegateName":"","detail":"Cushions and anything that suffers in winter weather stored; brought back out in spring.","done":false,"id":37,"section":"seasonal","sortOrder":4,"title":"Deck furniture in / out with the seasons"},{"assignee":"Unassigned","delegateName":"","detail":"Flue swept if it's due, ash cleared, door seals looked at — before the first fire, not after.","done":false,"id":38,"section":"seasonal","sortOrder":5,"title":"Chimney and stove check before wood-burning season"},{"assignee":"Unassigned","delegateName":"","detail":"Anything that won't keep goes to Lenwood or out. Nothing left to become a science project.","done":false,"id":39,"section":"departure","sortOrder":0,"title":"Fridge: perishables out, spills wiped"},{"assignee":"Unassigned","delegateName":"","detail":"If it isn't a Thursday, bagged trash goes where critters can't get it — never left in the kitchen.","done":false,"id":40,"section":"departure","sortOrder":1,"title":"Trash and recycling out; no food waste left inside"},{"assignee":"Unassigned","delegateName":"","detail":"No clean dishes sitting in the machine, no wet laundry in the washer.","done":false,"id":41,"section":"departure","sortOrder":2,"title":"Dishwasher and laundry empty"},{"assignee":"Unassigned","delegateName":"","detail":"A dose before you go and the cover latched, so you come back to clear water.","done":false,"id":42,"section":"departure","sortOrder":3,"title":"Hot tub treated, cover on and secured"},{"assignee":"Unassigned","delegateName":"","detail":"Ecobee “Main Floor” — heat low enough to save propane, high enough to protect pipes in winter.","done":false,"id":43,"section":"departure","sortOrder":4,"title":"Thermostat to the away setting"},{"assignee":"Unassigned","delegateName":"","detail":"Ash cold to the touch before you close up.","done":false,"id":44,"section":"departure","sortOrder":5,"title":"Stove and fireplace cold; flue as you leave it"},{"assignee":"Unassigned","delegateName":"","detail":"A full lap — including the kitchen window (see Open Items) and the deck slider.","done":false,"id":45,"section":"departure","sortOrder":6,"title":"Windows closed and locked; doors locked"},{"assignee":"Unassigned","delegateName":"","detail":"Main shutoff or faucets — write your agreed routine here once you've settled it: ______________________.","done":false,"id":46,"section":"departure","sortOrder":7,"title":"Water left the way you want it"},{"assignee":"Unassigned","delegateName":"","detail":"Get a clear photo of the leak at the pressure tank and send it to Mike McGee so he can see what he's dealing with before a visit.","done":false,"id":47,"section":"open","sortOrder":0,"title":"Pressure-tank leak — photo for Mike McGee"},{"assignee":"Unassigned","delegateName":"","detail":"Free it up or get it repaired — it should open, close, and lock without a fight.","done":false,"id":48,"section":"open","sortOrder":1,"title":"Sticky kitchen window"},{"assignee":"Unassigned","delegateName":"","detail":"Follow up with Hockaday Heating & Air Conditioning (Pine Grove) on the outstanding HVAC item and get the next step scheduled.","done":false,"id":49,"section":"open","sortOrder":2,"title":"HVAC follow-up with Hockaday"},{"assignee":"Unassigned","delegateName":"","detail":"One-off wash — inside the open items list so it doesn't become a recurring argument.","done":false,"id":50,"section":"open","sortOrder":3,"title":"Car wash"}];
+
+var state = { tasks: SEED_TASKS.slice(), rev: 0 };
+var live = false;
+var filters = { sec: 'all', who: 'all' };
+var editingId = null;
+var confirmRemoveId = null;
+var pendingDelegateFocus = null;
+var clearArmed = false;
+var clearArmTimer = null;
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+function secMeta(key) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].key === key) return SECTIONS[i]; return null; }
+function sortedTasks() {
+  return state.tasks.slice().sort(function (a, b) {
+    var si = SECTIONS.findIndex(function (s) { return s.key === a.section; }) - SECTIONS.findIndex(function (s) { return s.key === b.section; });
+    return si || (a.sortOrder - b.sortOrder) || (a.id - b.id);
+  });
+}
+function matchesWho(t) { return filters.who === 'all' || t.assignee === filters.who; }
+function matchesSec(t) { return filters.sec === 'all' || t.section === filters.sec; }
+function visibleTasks() { return sortedTasks().filter(function (t) { return matchesWho(t) && matchesSec(t); }); }
+
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 3200);
+}
+
+/* ---------------- rendering ---------------- */
+function renderPills() {
+  var sp = document.getElementById('section-pills');
+  var html = '';
+  var totalForWho = state.tasks.filter(matchesWho).length;
+  html += '<button type="button" class="pill" data-sec="all" aria-pressed="' + (filters.sec === 'all') + '">Everything<span class="badge">' + totalForWho + '</span></button>';
+  SECTIONS.forEach(function (s) {
+    var n = state.tasks.filter(function (t) { return t.section === s.key && matchesWho(t); }).length;
+    html += '<button type="button" class="pill" data-sec="' + s.key + '" aria-pressed="' + (filters.sec === s.key) + '">' + esc(s.label) + '<span class="badge">' + n + '</span></button>';
+  });
+  sp.innerHTML = html;
+  var wp = document.getElementById('who-pills');
+  var totalForSec = state.tasks.filter(matchesSec).length;
+  html = '<span class="who-lbl">Who</span>';
+  html += '<button type="button" class="pill" data-who="all" aria-pressed="' + (filters.who === 'all') + '">' + WHO_ALL + '<span class="badge">' + totalForSec + '</span></button>';
+  ASSIGNEES.forEach(function (a) {
+    var n = state.tasks.filter(function (t) { return t.assignee === a && matchesSec(t); }).length;
+    html += '<button type="button" class="pill" data-who="' + esc(a) + '" aria-pressed="' + (filters.who === a) + '">' + esc(a) + '<span class="badge">' + n + '</span></button>';
+  });
+  wp.innerHTML = html;
+}
+
+function renderShowing() {
+  var el = document.getElementById('showing');
+  var vis = visibleTasks();
+  var secLabel = filters.sec === 'all' ? 'Everything' : secMeta(filters.sec).label;
+  var whoLabel = filters.who === 'all' ? 'Anyone' : filters.who;
+  var filtered = filters.sec !== 'all' || filters.who !== 'all';
+  el.innerHTML =
+    '<span class="lbl">Showing</span>' +
+    '<span class="sum-pill' + (filters.sec !== 'all' ? ' active' : '') + '">' + esc(secLabel) + '</span>' +
+    '<span class="sum-pill' + (filters.who !== 'all' ? ' active' : '') + '">Who: ' + esc(whoLabel) + '</span>' +
+    '<span class="count">· ' + vis.length + (vis.length === 1 ? ' item' : ' items') + '</span>' +
+    (filtered ? '<button type="button" class="show-everything" id="show-everything">Show everything</button>' : '');
+  var btn = document.getElementById('show-everything');
+  if (btn) btn.addEventListener('click', function () { filters = { sec: 'all', who: 'all' }; render(); });
+  var done = vis.filter(function (t) { return t.done; }).length;
+  document.getElementById('progress-text').innerHTML = '<strong>' + done + ' of ' + vis.length + '</strong> checked off';
+  var pct = vis.length ? Math.round((done / vis.length) * 100) : 0;
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+}
+
+function whoOptions(sel) {
+  var html = '';
+  ['Unassigned', 'Dave', 'Nan', 'Either of us', 'Delegate'].forEach(function (a) {
+    html += '<option value="' + a + '"' + (a === sel ? ' selected' : '') + '>' + (a === 'Delegate' ? 'Delegate…' : a) + '</option>';
+  });
+  return html;
+}
+
+function taskRow(t) {
+  var dis = live ? '' : ' disabled';
+  var html = '<li class="task' + (t.done ? ' done' : '') + '" data-id="' + t.id + '">';
+  html += '<div class="task-grid"><div class="task-main">';
+  html += '<input type="checkbox" data-act="toggle" aria-label="Check off: ' + esc(t.title) + '"' + (t.done ? ' checked' : '') + dis + '>';
+  html += '<div><div class="task-title">' + esc(t.title) + '</div>';
+  if (t.detail) html += '<div class="task-detail">' + esc(t.detail) + '</div>';
+  html += '</div></div>';
+  html += '<div class="who-col"><span class="who-lbl">Who</span>';
+  html += '<select data-act="who" aria-label="Who does this task"' + dis + '>' + whoOptions(t.assignee) + '</select>';
+  html += '<input type="text" class="delegate-name' + (t.assignee === 'Delegate' ? ' show' : '') + '" data-act="delegate" placeholder="Who is it delegated to?" value="' + esc(t.delegateName || '') + '"' + dis + '>';
+  html += '<div class="who-actions"><button type="button" class="text-btn edit" data-act="edit"' + dis + '>Edit</button>' +
+          '<button type="button" class="text-btn remove" data-act="remove"' + dis + '>Remove</button></div>';
+  html += '</div></div>';
+  if (editingId === t.id) {
+    html += '<div class="inline-box"><label for="edit-title-' + t.id + '">Title</label>' +
+      '<input type="text" id="edit-title-' + t.id + '" data-edit="title" value="' + esc(t.title) + '">' +
+      '<label for="edit-detail-' + t.id + '">Detail</label>' +
+      '<textarea id="edit-detail-' + t.id + '" data-edit="detail" rows="2">' + esc(t.detail) + '</textarea>' +
+      '<div class="row-btns"><button type="button" class="btn solid" data-act="save-edit">Save</button>' +
+      '<button type="button" class="btn" data-act="cancel-edit">Cancel</button></div></div>';
+  }
+  if (confirmRemoveId === t.id) {
+    html += '<div class="inline-box"><p>Remove this item from the list for good?</p>' +
+      '<div class="row-btns"><button type="button" class="btn danger" data-act="confirm-remove">Remove it</button>' +
+      '<button type="button" class="btn" data-act="cancel-remove">Keep it</button></div></div>';
+  }
+  html += '</li>';
+  return html;
+}
+
+function renderList() {
+  var root = document.getElementById('list-root');
+  var vis = visibleTasks();
+  if (!vis.length) {
+    root.innerHTML = '<div class="empty-note">Nothing matches those filters — try Show everything.</div>';
+    return;
+  }
+  var html = '';
+  SECTIONS.forEach(function (s) {
+    var items = vis.filter(function (t) { return t.section === s.key; });
+    if (!items.length) return;
+    html += '<section class="blk"><div class="sec-head"><h2>' + esc(s.label) + '</h2>' +
+      '<span class="tag-pill">' + esc(s.tag) + '</span>' +
+      '<span class="n">' + items.length + (items.length === 1 ? ' item' : ' items') + '</span></div>';
+    if (s.key === 'open') {
+      html += '<div class="callout"><strong>How these differ:</strong> everything above repeats on a rhythm. These don&rsquo;t — they are one-offs and follow-ups that just need doing once.</div>';
+    } else if (s.intro) {
+      html += '<p class="sec-intro">' + esc(s.intro) + '</p>';
+    }
+    html += '<div class="list-card' + (s.key === 'open' ? ' gold' : '') + '"><ul class="tasks">';
+    items.forEach(function (t) { html += taskRow(t); });
+    html += '</ul></div></section>';
+  });
+  root.innerHTML = html;
+}
+
+function render() {
+  renderPills(); renderShowing(); renderList();
+  if (pendingDelegateFocus !== null) {
+    var inp = document.querySelector('li.task[data-id="' + pendingDelegateFocus + '"] .delegate-name');
+    if (inp && document.activeElement !== inp) inp.focus();
+  }
+}
+
+function renderSync() {
+  var el = document.getElementById('sync-note');
+  if (live) {
+    var d = new Date();
+    var hh = d.getHours() % 12 || 12, mm = ('0' + d.getMinutes()).slice(-2), ap = d.getHours() >= 12 ? 'PM' : 'AM';
+    el.innerHTML = 'Shared list — checks and “Who” picks are saved as you make them. Last synced ' + hh + ':' + mm + ' ' + ap + '.';
+  } else {
+    el.innerHTML = 'Showing the starting copy — the shared list could not be reached, so changes are paused. <button type="button" id="retry-sync">Retry</button>';
+    var b = document.getElementById('retry-sync');
+    if (b) b.addEventListener('click', function () { loadState(); });
+  }
+  document.getElementById('clear-checks').disabled = !live;
+  document.getElementById('add-btn').disabled = !live;
+  document.getElementById('park-btn').disabled = !live;
+}
+
+/* ---------------- server ---------------- */
+function adopt(serverState) {
+  if (!serverState || !Array.isArray(serverState.tasks)) return;
+  state = { tasks: serverState.tasks, rev: serverState.rev || 0 };
+}
+function loadState() {
+  return fetch(API + '/checklistGet', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.ok) throw new Error('bad response');
+      adopt(j.state); live = true; render(); renderSync();
+    })
+    .catch(function () { live = false; render(); renderSync(); });
+}
+function refreshQuiet() {
+  if (editingId !== null || confirmRemoveId !== null) return;
+  var ae = document.activeElement;
+  if (ae && document.getElementById('list-root').contains(ae) && /INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return;
+  fetch(API + '/checklistGet', { cache: 'no-store' })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.ok && j.state && (j.state.rev || 0) !== state.rev) {
+        adopt(j.state); live = true; render(); renderSync();
+      }
+    })
+    .catch(function () { /* stay quiet on background refresh */ });
+}
+function mutate(op) {
+  if (!live) { toast('The shared list is not reachable right now.'); return; }
+  fetch(API + '/checklistSet', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(op)
+  })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (!j || !j.ok) throw new Error((j && j.error) || 'save failed');
+      adopt(j.state); render(); renderSync();
+      pendingDelegateFocus = null;
+    })
+    .catch(function () {
+      toast('That change did not save — reloading the shared list.');
+      loadState();
+    });
+}
+
+/* Local optimistic apply (mirrors the server ops; the server state wins on reply) */
+function applyLocal(op) {
+  var tasks = state.tasks.map(function (t) { return Object.assign({}, t); });
+  function find(id) { return tasks.find(function (t) { return t.id === id; }); }
+  if (op.op === 'toggle') { var t1 = find(op.id); if (t1) t1.done = op.done; }
+  if (op.op === 'assign') { var t2 = find(op.id); if (t2) { t2.assignee = op.assignee; t2.delegateName = op.assignee === 'Delegate' ? (op.delegateName || '') : ''; } }
+  if (op.op === 'clearChecks') { tasks.forEach(function (t) { t.done = false; }); }
+  if (op.op === 'remove') { tasks = tasks.filter(function (t) { return t.id !== op.id; }); }
+  if (op.op === 'upsert' && op.task) {
+    var ex = find(op.task.id);
+    if (ex) Object.assign(ex, op.task);
+    else { var nid = tasks.reduce(function (m, t) { return Math.max(m, t.id); }, 0) + 1; tasks.push(Object.assign({}, op.task, { id: nid })); }
+  }
+  state.tasks = tasks;
+  render();
+}
+function send(op) { applyLocal(op); mutate(op); }
+
+/* ---------------- events ---------------- */
+document.getElementById('section-pills').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-sec]'); if (!b) return;
+  var v = b.getAttribute('data-sec');
+  filters.sec = (filters.sec === v || v === 'all') ? 'all' : v;
+  render();
+});
+document.getElementById('who-pills').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-who]'); if (!b) return;
+  var v = b.getAttribute('data-who');
+  filters.who = (filters.who === v || v === 'all') ? 'all' : v;
+  render();
+});
+document.getElementById('list-root').addEventListener('click', function (e) {
+  var btn = e.target.closest('[data-act]'); if (!btn) return;
+  var li = e.target.closest('li.task'); if (!li) return;
+  var id = Number(li.getAttribute('data-id'));
+  var act = btn.getAttribute('data-act');
+  if (act === 'edit') { editingId = id; confirmRemoveId = null; render(); var inp = document.querySelector('#edit-title-' + id); if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } }
+  if (act === 'cancel-edit') { editingId = null; render(); }
+  if (act === 'save-edit') {
+    var t = state.tasks.find(function (x) { return x.id === id; }); if (!t) return;
+    var title = li.querySelector('[data-edit="title"]').value.trim();
+    var detail = li.querySelector('[data-edit="detail"]').value.trim();
+    if (!title) { toast('The item needs a title.'); return; }
+    editingId = null;
+    send({ op: 'upsert', task: { id: t.id, section: t.section, title: title, detail: detail, assignee: t.assignee, delegateName: t.delegateName, done: t.done, sortOrder: t.sortOrder } });
+  }
+  if (act === 'remove') { confirmRemoveId = id; editingId = null; render(); }
+  if (act === 'cancel-remove') { confirmRemoveId = null; render(); }
+  if (act === 'confirm-remove') { confirmRemoveId = null; send({ op: 'remove', id: id }); toast('Item removed.'); }
+});
+document.getElementById('list-root').addEventListener('change', function (e) {
+  var el = e.target;
+  var li = el.closest('li.task'); if (!li) return;
+  var id = Number(li.getAttribute('data-id'));
+  var act = el.getAttribute('data-act');
+  if (act === 'toggle') send({ op: 'toggle', id: id, done: el.checked });
+  if (act === 'who') {
+    var nameInput = li.querySelector('.delegate-name');
+    if (el.value === 'Delegate') {
+      pendingDelegateFocus = id;
+      send({ op: 'assign', id: id, assignee: 'Delegate', delegateName: nameInput.value.trim() });
+    } else {
+      pendingDelegateFocus = null;
+      send({ op: 'assign', id: id, assignee: el.value });
+    }
+  }
+  if (act === 'delegate') {
+    send({ op: 'assign', id: id, assignee: 'Delegate', delegateName: el.value.trim() });
+  }
+});
+document.getElementById('clear-checks').addEventListener('click', function () {
+  var btn = this;
+  if (!clearArmed) {
+    clearArmed = true;
+    btn.textContent = 'Sure? Tap again to clear';
+    btn.classList.add('armed');
+    clearArmTimer = setTimeout(function () {
+      clearArmed = false; btn.textContent = 'Clear checks'; btn.classList.remove('armed');
+    }, 3500);
+    return;
+  }
+  clearTimeout(clearArmTimer);
+  clearArmed = false;
+  btn.textContent = 'Clear checks';
+  btn.classList.remove('armed');
+  send({ op: 'clearChecks' });
+  toast('All checks cleared — Who assignments kept.');
+});
+document.getElementById('copy-list').addEventListener('click', function () {
+  var lines = ['Cabin Care Checklist', ''];
+  SECTIONS.forEach(function (s) {
+    var items = sortedTasks().filter(function (t) { return t.section === s.key; });
+    if (!items.length) return;
+    lines.push(s.label.toUpperCase());
+    items.forEach(function (t) {
+      var who = t.assignee === 'Delegate' ? ('Delegate: ' + (t.delegateName || '?')) : t.assignee;
+      lines.push((t.done ? '☑ ' : '☐ ') + t.title + ' — ' + who);
+    });
+    lines.push('');
+  });
+  var text = lines.join('\n');
+  function done() { toast('Checklist copied.'); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { toast('Copy did not work on this device.'); });
+  } else { toast('Copy did not work on this device.'); }
+});
+function addFromForm(titleEl, detail, sectionKey) {
+  var title = titleEl.value.trim();
+  if (!title) { toast('Give the item a title first.'); titleEl.focus(); return; }
+  send({ op: 'upsert', task: { section: sectionKey, title: title, detail: detail || '', assignee: 'Unassigned', delegateName: '', done: false } });
+  titleEl.value = '';
+  toast('Added to the list.');
+}
+document.getElementById('add-btn').addEventListener('click', function () {
+  addFromForm(document.getElementById('add-title'), document.getElementById('add-detail').value.trim(), document.getElementById('add-section').value);
+  document.getElementById('add-detail').value = '';
+});
+document.getElementById('park-btn').addEventListener('click', function () {
+  addFromForm(document.getElementById('park-title'), '', 'open');
+});
+document.getElementById('park-title').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); document.getElementById('park-btn').click(); }
+});
+
+/* ---------------- boot ---------------- */
+(function boot() {
+  var sel = document.getElementById('add-section');
+  sel.innerHTML = SECTIONS.map(function (s) {
+    return '<option value="' + s.key + '"' + (s.key === 'open' ? ' selected' : '') + '>' + esc(s.label) + '</option>';
+  }).join('');
+  render();
+  renderSync();
+  loadState();
+  setInterval(refreshQuiet, 45000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { refreshQuiet(); versionCheck(); } });
+  versionCheck();
+  function versionCheck() {
+    fetch('version.txt', { cache: 'no-store' })
+      .then(function (r) { return r.text(); })
+      .then(function (v) {
+        v = (v || '').trim();
+        if (v && v !== BUILD && !sessionStorage.getItem('ccReloaded')) {
+          sessionStorage.setItem('ccReloaded', '1');
+          location.replace(location.pathname + '?v=' + encodeURIComponent(v));
+        }
+      })
+      .catch(function () { /* offline — skip */ });
+  }
+})();
+</script>
+</body>
+</html>
