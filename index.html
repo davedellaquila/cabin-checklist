@@ -83,6 +83,50 @@
   @media (prefers-color-scheme: dark){.btn.solid{color:#0f1510}}
   .btn.armed{background:var(--danger);border-color:var(--danger);color:#fff}
   .btn:disabled{opacity:.45;cursor:default}
+  /* ---------- Clear checks tooltip (hover, focus, and touch via the arm tap) ---------- */
+  .tip-wrap{position:relative;display:inline-flex}
+  .tip-bubble{
+    position:absolute;bottom:calc(100% + 9px);left:50%;width:250px;max-width:78vw;
+    transform:translate(-50%,4px);
+    background:var(--ink);color:var(--bg);
+    font-size:13px;font-weight:400;line-height:1.45;text-align:left;
+    padding:9px 11px;border-radius:10px;box-shadow:var(--shadow);
+    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease;z-index:40;
+  }
+  .tip-bubble::after{
+    content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);
+    border:6px solid transparent;border-top-color:var(--ink);
+  }
+  .tip-wrap:focus-within .tip-bubble,
+  .tip-wrap.show-tip .tip-bubble{opacity:1;transform:translate(-50%,0)}
+  @media (hover:hover) and (pointer:fine){
+    .tip-wrap:hover .tip-bubble{opacity:1;transform:translate(-50%,0)}
+  }
+  @media (max-width:560px){
+    /* Anchor the bubble to the toolbar so it can never spill off-screen. */
+    .tip-wrap{position:static}
+    .tip-bubble{left:12px;right:12px;width:auto;max-width:none;transform:translateY(4px)}
+    .tip-bubble::after{left:64px}
+    .tip-wrap:focus-within .tip-bubble,
+    .tip-wrap.show-tip .tip-bubble{transform:translateY(0)}
+  }
+  /* ---------- text filter (standing database-page pattern) ---------- */
+  .search-row{position:relative;margin-top:12px}
+  .search-row input{
+    width:100%;font-size:16px;color:var(--ink);
+    background:var(--surface-2);border:1px solid var(--border);border-radius:10px;
+    padding:10px 46px 10px 12px;min-height:44px;
+  }
+  .search-row input::placeholder{color:var(--dim)}
+  .search-row input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .search-clear{
+    position:absolute;right:9px;top:50%;transform:translateY(-50%);
+    width:28px;height:28px;border-radius:50%;
+    border:1.5px solid var(--dim);background:var(--surface);color:var(--dim);
+    font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;
+  }
+  .search-clear[hidden]{display:none}
+  .empty-note p{margin:0 0 12px}
   .showing{
     display:flex;flex-wrap:wrap;align-items:center;gap:8px;
     border-top:1px solid var(--border);margin-top:12px;padding-top:10px;font-size:13px;
@@ -211,9 +255,13 @@
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       </div>
       <div class="toolbar-actions">
-        <button class="btn" id="clear-checks" type="button">Clear checks</button>
+        <span class="tip-wrap" id="clear-tip-wrap"><button class="btn" id="clear-checks" type="button" aria-label="Clear checks: uncheck every item to start a fresh round. Who assignments stay, and the activity history is kept." aria-describedby="clear-tip">Clear checks</button><span class="tip-bubble" id="clear-tip" role="tooltip">Uncheck every item to start a fresh round. Who assignments stay, and the activity history is kept.</span></span>
         <button class="btn solid" id="copy-list" type="button">Copy the checklist</button>
       </div>
+    </div>
+    <div class="search-row">
+      <input type="text" id="search-input" placeholder="Filter by text — try &lsquo;hot tub&rsquo;" aria-label="Filter items by text" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" class="search-clear" id="search-clear" aria-label="Clear the search text" hidden>&#10005;</button>
     </div>
     <div class="showing" id="showing"></div>
     <p class="sync-note" id="sync-note">Connecting to the shared list…</p>
@@ -258,7 +306,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261215.2009';
+var BUILD = '20261215.2111';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
@@ -277,7 +325,7 @@ var SEED_TASKS = [{"assignee":"Either of us","delegateName":"","detail":"Open wi
 
 var state = { tasks: SEED_TASKS.slice(), log: [], rev: 0 };
 var live = false;
-var filters = { sec: 'all', who: 'all' };
+var filters = { sec: 'all', who: 'all', text: '' };
 var editingId = null;
 var confirmRemoveId = null;
 var pendingDelegateFocus = null;
@@ -298,7 +346,19 @@ function sortedTasks() {
 }
 function matchesWho(t) { return filters.who === 'all' || t.assignee === filters.who; }
 function matchesSec(t) { return filters.sec === 'all' || t.section === filters.sec; }
-function visibleTasks() { return sortedTasks().filter(function (t) { return matchesWho(t) && matchesSec(t); }); }
+function matchesText(t) {
+  var q = filters.text.trim().toLowerCase();
+  if (!q) return true;
+  return (t.title + ' ' + (t.detail || '')).toLowerCase().indexOf(q) !== -1;
+}
+function visibleTasks() { return sortedTasks().filter(function (t) { return matchesWho(t) && matchesSec(t) && matchesText(t); }); }
+function clearAllFilters() {
+  filters = { sec: 'all', who: 'all', text: '' };
+  var inp = document.getElementById('search-input');
+  if (inp) inp.value = '';
+  var clr = document.getElementById('search-clear');
+  if (clr) clr.hidden = true;
+}
 
 var toastTimer = null;
 function toast(msg) {
@@ -313,19 +373,19 @@ function toast(msg) {
 function renderPills() {
   var sp = document.getElementById('section-pills');
   var html = '';
-  var totalForWho = state.tasks.filter(matchesWho).length;
+  var totalForWho = state.tasks.filter(function (t) { return matchesWho(t) && matchesText(t); }).length;
   html += '<button type="button" class="pill" data-sec="all" aria-pressed="' + (filters.sec === 'all') + '">Everything<span class="badge">' + totalForWho + '</span></button>';
   SECTIONS.forEach(function (s) {
-    var n = state.tasks.filter(function (t) { return t.section === s.key && matchesWho(t); }).length;
+    var n = state.tasks.filter(function (t) { return t.section === s.key && matchesWho(t) && matchesText(t); }).length;
     html += '<button type="button" class="pill" data-sec="' + s.key + '" aria-pressed="' + (filters.sec === s.key) + '">' + esc(s.label) + '<span class="badge">' + n + '</span></button>';
   });
   sp.innerHTML = html;
   var wp = document.getElementById('who-pills');
-  var totalForSec = state.tasks.filter(matchesSec).length;
+  var totalForSec = state.tasks.filter(function (t) { return matchesSec(t) && matchesText(t); }).length;
   html = '<span class="who-lbl">Who</span>';
   html += '<button type="button" class="pill" data-who="all" aria-pressed="' + (filters.who === 'all') + '">' + WHO_ALL + '<span class="badge">' + totalForSec + '</span></button>';
   ASSIGNEES.forEach(function (a) {
-    var n = state.tasks.filter(function (t) { return t.assignee === a && matchesSec(t); }).length;
+    var n = state.tasks.filter(function (t) { return t.assignee === a && matchesSec(t) && matchesText(t); }).length;
     html += '<button type="button" class="pill" data-who="' + esc(a) + '" aria-pressed="' + (filters.who === a) + '">' + esc(a) + '<span class="badge">' + n + '</span></button>';
   });
   wp.innerHTML = html;
@@ -336,15 +396,17 @@ function renderShowing() {
   var vis = visibleTasks();
   var secLabel = filters.sec === 'all' ? 'Everything' : secMeta(filters.sec).label;
   var whoLabel = filters.who === 'all' ? 'Anyone' : filters.who;
-  var filtered = filters.sec !== 'all' || filters.who !== 'all';
+  var hasText = !!filters.text.trim();
+  var filtered = filters.sec !== 'all' || filters.who !== 'all' || hasText;
   el.innerHTML =
     '<span class="lbl">Showing</span>' +
+    (hasText ? '<span class="sum-pill active">&lsquo;' + esc(filters.text.trim()) + '&rsquo;</span>' : '') +
     '<span class="sum-pill' + (filters.sec !== 'all' ? ' active' : '') + '">' + esc(secLabel) + '</span>' +
     '<span class="sum-pill' + (filters.who !== 'all' ? ' active' : '') + '">Who: ' + esc(whoLabel) + '</span>' +
     '<span class="count">· ' + vis.length + (vis.length === 1 ? ' item' : ' items') + '</span>' +
     (filtered ? '<button type="button" class="show-everything" id="show-everything">Show everything</button>' : '');
   var btn = document.getElementById('show-everything');
-  if (btn) btn.addEventListener('click', function () { filters = { sec: 'all', who: 'all' }; render(); });
+  if (btn) btn.addEventListener('click', function () { clearAllFilters(); render(); });
   var done = vis.filter(function (t) { return t.done; }).length;
   document.getElementById('progress-text').innerHTML = '<strong>' + done + ' of ' + vis.length + '</strong> checked off';
   var pct = vis.length ? Math.round((done / vis.length) * 100) : 0;
@@ -397,7 +459,13 @@ function renderList() {
   var root = document.getElementById('list-root');
   var vis = visibleTasks();
   if (!vis.length) {
-    root.innerHTML = '<div class="empty-note">Nothing matches those filters — try Show everything.</div>';
+    var blockers = [];
+    if (filters.text.trim()) blockers.push('&lsquo;' + esc(filters.text.trim()) + '&rsquo;');
+    if (filters.sec !== 'all') blockers.push(esc(secMeta(filters.sec).label));
+    if (filters.who !== 'all') blockers.push('Who: ' + esc(filters.who));
+    root.innerHTML = '<div class="empty-note"><p>No items match ' + blockers.join(' · ') + '.</p>' +
+      '<button type="button" class="btn" id="empty-show-everything">Show everything</button></div>';
+    document.getElementById('empty-show-everything').addEventListener('click', function () { clearAllFilters(); render(); });
     return;
   }
   var html = '';
@@ -564,6 +632,19 @@ document.getElementById('who-pills').addEventListener('click', function (e) {
   filters.who = (filters.who === v || v === 'all') ? 'all' : v;
   render();
 });
+document.getElementById('search-input').addEventListener('input', function () {
+  filters.text = this.value;
+  document.getElementById('search-clear').hidden = !this.value;
+  render();
+});
+document.getElementById('search-clear').addEventListener('click', function () {
+  var inp = document.getElementById('search-input');
+  inp.value = '';
+  filters.text = '';
+  this.hidden = true;
+  render();
+  inp.focus();
+});
 document.getElementById('list-root').addEventListener('click', function (e) {
   var btn = e.target.closest('[data-act]'); if (!btn) return;
   var li = e.target.closest('li.task'); if (!li) return;
@@ -605,12 +686,17 @@ document.getElementById('list-root').addEventListener('change', function (e) {
 });
 document.getElementById('clear-checks').addEventListener('click', function () {
   var btn = this;
+  var wrap = document.getElementById('clear-tip-wrap');
   if (!clearArmed) {
     clearArmed = true;
     btn.textContent = 'Sure? Tap again to clear';
     btn.classList.add('armed');
+    /* Touch has no hover: the arm tap doubles as the tooltip reveal, so a
+       phone/iPad tap shows the explanation alongside the confirm state. */
+    if (wrap) wrap.classList.add('show-tip');
     clearArmTimer = setTimeout(function () {
       clearArmed = false; btn.textContent = 'Clear checks'; btn.classList.remove('armed');
+      if (wrap) wrap.classList.remove('show-tip');
     }, 3500);
     return;
   }
@@ -618,6 +704,7 @@ document.getElementById('clear-checks').addEventListener('click', function () {
   clearArmed = false;
   btn.textContent = 'Clear checks';
   btn.classList.remove('armed');
+  if (wrap) wrap.classList.remove('show-tip');
   send({ op: 'clearChecks' });
   toast('All checks cleared — Who assignments kept.');
 });
