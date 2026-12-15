@@ -135,6 +135,26 @@
   .sum-pill{border-radius:999px;padding:2px 10px;font-weight:600;background:var(--surface-2);border:1px solid var(--border);color:var(--ink)}
   .sum-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
   @media (prefers-color-scheme: dark){.sum-pill.active{color:#0f1510}}
+  /* ---------- Showing chips as menus (switch filters from the sticky panel) ---------- */
+  .sum-menu-wrap{position:relative;display:inline-block}
+  .sum-pill.as-menu{cursor:pointer;font:inherit;display:inline-flex;align-items:center;gap:5px}
+  .sum-pill .chev{font-size:10px;opacity:.75}
+  .sum-menu{
+    position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:215px;
+    background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow);
+    padding:6px;max-height:300px;overflow:auto;text-align:left;
+  }
+  .sum-menu.align-right{left:auto;right:0}
+  .sum-menu[hidden]{display:none}
+  .sum-menu button{
+    display:flex;width:100%;align-items:center;gap:8px;text-align:left;
+    background:none;border:none;color:var(--ink);font-size:14px;font-weight:500;
+    padding:8px 10px;border-radius:8px;cursor:pointer;min-height:40px;
+  }
+  .sum-menu button:hover,.sum-menu button:focus-visible{background:var(--surface-2)}
+  .sum-menu button .ck{width:16px;flex:0 0 auto;color:var(--accent);font-weight:700}
+  .sum-menu button .n{margin-left:auto;color:var(--dim);font-size:13px}
+  .sum-menu button[aria-checked="true"]{font-weight:700}
   .showing .count{color:var(--dim)}
   .show-everything{margin-left:auto;border:none;background:none;color:var(--accent);font-weight:700;font-size:13px;padding:4px 6px;text-decoration:underline}
   .sync-note{font-size:12px;color:var(--dim);margin:8px 0 2px}
@@ -306,7 +326,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261215.2111';
+var BUILD = '20261215.2154';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
@@ -391,22 +411,72 @@ function renderPills() {
   wp.innerHTML = html;
 }
 
+function closeSumMenus() {
+  document.querySelectorAll('.sum-menu').forEach(function (m) { m.hidden = true; });
+  document.querySelectorAll('[data-menu-btn]').forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+}
+function sumMenuHTML(kind) {
+  var isSec = kind === 'sec';
+  var current = isSec ? filters.sec : filters.who;
+  var chipLabel = isSec
+    ? (current === 'all' ? 'Everything' : secMeta(current).label)
+    : ('Who: ' + (current === 'all' ? 'Anyone' : current));
+  var items = [];
+  if (isSec) {
+    items.push({ v: 'all', label: 'Everything', n: state.tasks.filter(function (t) { return matchesWho(t) && matchesText(t); }).length });
+    SECTIONS.forEach(function (s) {
+      items.push({ v: s.key, label: s.label, n: state.tasks.filter(function (t) { return t.section === s.key && matchesWho(t) && matchesText(t); }).length });
+    });
+  } else {
+    items.push({ v: 'all', label: 'Anyone', n: state.tasks.filter(function (t) { return matchesSec(t) && matchesText(t); }).length });
+    ASSIGNEES.forEach(function (a) {
+      items.push({ v: a, label: a, n: state.tasks.filter(function (t) { return t.assignee === a && matchesSec(t) && matchesText(t); }).length });
+    });
+  }
+  var html = '<span class="sum-menu-wrap">' +
+    '<button type="button" class="sum-pill as-menu' + (current !== 'all' ? ' active' : '') + '" data-menu-btn="' + kind + '" aria-haspopup="true" aria-expanded="false">' +
+    esc(chipLabel) + '<span class="chev">&#9662;</span></button>' +
+    '<span class="sum-menu' + (isSec ? '' : ' align-right') + '" role="menu" hidden>';
+  items.forEach(function (it) {
+    html += '<button type="button" role="menuitemradio" aria-checked="' + (current === it.v) + '" data-menu-item="' + kind + '" data-value="' + esc(it.v) + '">' +
+      '<span class="ck">' + (current === it.v ? '&#10003;' : '') + '</span>' + esc(it.label) +
+      '<span class="n">' + it.n + '</span></button>';
+  });
+  html += '</span></span>';
+  return html;
+}
+
 function renderShowing() {
   var el = document.getElementById('showing');
   var vis = visibleTasks();
-  var secLabel = filters.sec === 'all' ? 'Everything' : secMeta(filters.sec).label;
-  var whoLabel = filters.who === 'all' ? 'Anyone' : filters.who;
   var hasText = !!filters.text.trim();
   var filtered = filters.sec !== 'all' || filters.who !== 'all' || hasText;
   el.innerHTML =
     '<span class="lbl">Showing</span>' +
     (hasText ? '<span class="sum-pill active">&lsquo;' + esc(filters.text.trim()) + '&rsquo;</span>' : '') +
-    '<span class="sum-pill' + (filters.sec !== 'all' ? ' active' : '') + '">' + esc(secLabel) + '</span>' +
-    '<span class="sum-pill' + (filters.who !== 'all' ? ' active' : '') + '">Who: ' + esc(whoLabel) + '</span>' +
+    sumMenuHTML('sec') +
+    sumMenuHTML('who') +
     '<span class="count">· ' + vis.length + (vis.length === 1 ? ' item' : ' items') + '</span>' +
     (filtered ? '<button type="button" class="show-everything" id="show-everything">Show everything</button>' : '');
   var btn = document.getElementById('show-everything');
   if (btn) btn.addEventListener('click', function () { clearAllFilters(); render(); });
+  el.querySelectorAll('[data-menu-btn]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var menu = b.parentElement.querySelector('.sum-menu');
+      var wasOpen = !menu.hidden;
+      closeSumMenus();
+      if (!wasOpen) { menu.hidden = false; b.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+  el.querySelectorAll('[data-menu-item]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var kind = b.getAttribute('data-menu-item');
+      var v = b.getAttribute('data-value');
+      if (kind === 'sec') filters.sec = v; else filters.who = v;
+      render();
+    });
+  });
   var done = vis.filter(function (t) { return t.done; }).length;
   document.getElementById('progress-text').innerHTML = '<strong>' + done + ' of ' + vis.length + '</strong> checked off';
   var pct = vis.length ? Math.round((done / vis.length) * 100) : 0;
@@ -644,6 +714,12 @@ document.getElementById('search-clear').addEventListener('click', function () {
   this.hidden = true;
   render();
   inp.focus();
+});
+document.addEventListener('click', function (e) {
+  if (!e.target.closest('.sum-menu-wrap')) closeSumMenus();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') closeSumMenus();
 });
 document.getElementById('list-root').addEventListener('click', function (e) {
   var btn = e.target.closest('[data-act]'); if (!btn) return;
