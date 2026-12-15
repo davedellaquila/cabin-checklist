@@ -126,6 +126,20 @@
   .task-title{font-weight:600}
   .task.done .task-title{color:var(--dim);text-decoration:line-through;text-decoration-thickness:1px}
   .task-detail{font-size:14px;color:var(--dim);max-width:56ch;margin-top:2px}
+  .last-done{font-size:13px;color:var(--dim);margin-top:4px}
+  .last-done strong{color:var(--accent);font-weight:600}
+  /* ---------- recent activity ---------- */
+  .activity-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-top:26px}
+  .activity-card h2{font-size:22px;margin:0 0 4px}
+  .activity-card .hint{font-size:14px;color:var(--dim);margin:0 0 10px}
+  ul.activity{list-style:none;margin:0;padding:0}
+  ul.activity li{padding:9px 0;font-size:14px;display:flex;gap:10px;align-items:baseline}
+  ul.activity li + li{border-top:1px solid var(--border)}
+  ul.activity .mark{flex:0 0 auto;width:20px;text-align:center}
+  ul.activity .what{flex:1 1 auto}
+  ul.activity .what .t{font-weight:600}
+  ul.activity .when{flex:0 0 auto;color:var(--dim);font-size:13px;text-align:right}
+  .activity-empty{font-size:14px;color:var(--dim);margin:6px 0 2px}
   .who-col{margin-left:34px}
   @media (min-width:640px){.who-col{margin-left:0}}
   .who-col .who-lbl{display:block;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--dim);font-size:12px;margin-bottom:4px}
@@ -205,6 +219,12 @@
 
   <main id="list-root"></main>
 
+  <div class="activity-card">
+    <h2>Recent activity</h2>
+    <p class="hint">Every check and uncheck is logged with its time and the item's owner — Clear checks never erases this history.</p>
+    <div id="activity-root"></div>
+  </div>
+
   <div class="form-card">
     <h2>Add an item</h2>
     <p class="hint">It lands on the shared list for both of you, unassigned until someone takes it.</p>
@@ -231,7 +251,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261215.1935';
+var BUILD = '20261215.1958';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
@@ -248,7 +268,7 @@ var WHO_ALL = 'Anyone';
 var ASSIGNEES = ['Dave', 'Nan', 'Either of us', 'Delegate', 'Unassigned'];
 var SEED_TASKS = [{"assignee":"Either of us","delegateName":"","detail":"Open windows, check under sinks and around the water heater and pressure tank, look for mouse signs or anything off.","done":false,"id":1,"section":"arrival","sortOrder":0,"title":"Air the house out and do a smell-and-leak check"},{"assignee":"Dave","delegateName":"","detail":"Ecobee “Main Floor” — bring it up (or down) from the away setting.","done":false,"id":2,"section":"arrival","sortOrder":1,"title":"Set the thermostat for being home"},{"assignee":"Unassigned","delegateName":"","detail":"Run a tap, confirm normal pressure and that hot water comes up — an early warning for well, pump, or tank trouble.","done":false,"id":3,"section":"arrival","sortOrder":2,"title":"Check water pressure and hot water"},{"assignee":"Unassigned","delegateName":"","detail":"Toss anything past it, note what's needed, ice maker on if you use it.","done":false,"id":4,"section":"arrival","sortOrder":3,"title":"Check the fridge and pantry"},{"assignee":"Unassigned","delegateName":"","detail":"Temperature, water level, cover condition — and whether it needs treatment before first use (weekly treatment below).","done":false,"id":5,"section":"arrival","sortOrder":4,"title":"Check the hot tub"},{"assignee":"Unassigned","delegateName":"","detail":"Branches down, gutters overflowing, anything the weather or wildlife did while you were away.","done":false,"id":6,"section":"arrival","sortOrder":5,"title":"Walk the deck and perimeter"},{"assignee":"Dave","delegateName":"","detail":"Don't let it set. Blot first, then the carpet cleaner while it's fresh.","done":false,"id":7,"section":"spot","sortOrder":0,"title":"Carpet cleaner on stains, dirty spots, and cat barf — as soon as noticed"},{"assignee":"Unassigned","delegateName":"","detail":"Grit, litter tracked out, mystery crumbs — a quick pass then, not a full-house vacuum.","done":false,"id":8,"section":"spot","sortOrder":1,"title":"Vacuum floors whenever anything unusual is spotted on them"},{"assignee":"Unassigned","delegateName":"","detail":"The spotted pane, not every window in the house.","done":false,"id":9,"section":"spot","sortOrder":2,"title":"Clean windows when obvious spots are visible"},{"assignee":"Unassigned","delegateName":"","detail":"Out to the main bin — don't let it overflow onto the counter.","done":false,"id":10,"section":"spot","sortOrder":3,"title":"Empty the recycle bin when full"},{"assignee":"Unassigned","delegateName":"","detail":"Break the pile down before it takes over a corner. Permissible burn day only, barrel attended, water at hand.","done":false,"id":11,"section":"spot","sortOrder":4,"title":"Burn / incinerate cardboard when it accumulates"},{"assignee":"Unassigned","delegateName":"","detail":"Spot-clean marks as they show — Trex usually wants soap, water, and a soft brush, not a pressure washer up close.","done":false,"id":12,"section":"spot","sortOrder":5,"title":"Clean stains on the Trex deck boards"},{"assignee":"Unassigned","delegateName":"","detail":"Deadhead and shape when it gets leggy or flops over the deck edge — light trim, not into old wood.","done":false,"id":13,"section":"spot","sortOrder":6,"title":"Trim the lavender when needed"},{"assignee":"Unassigned","delegateName":"","detail":"Daily while the cat's at the cabin — bag it and out to the trash, not left by the door.","done":false,"id":14,"section":"daily","sortOrder":0,"title":"Empty the litter box"},{"assignee":"Unassigned","delegateName":"","detail":"About 10–15 minutes after washing — knives back in the block, rack clear for the next round.","done":false,"id":15,"section":"daily","sortOrder":1,"title":"Empty the knife drying rack once knives are dry"},{"assignee":"Unassigned","delegateName":"","detail":"Knives, the dish towel by the sink, anything on the counter from last night — away in the morning.","done":false,"id":16,"section":"daily","sortOrder":2,"title":"Put away items left out to dry overnight"},{"assignee":"Unassigned","delegateName":"","detail":"When the clean cycle's done, so dirty dishes can go straight in instead of stacking in the sink.","done":false,"id":17,"section":"daily","sortOrder":3,"title":"Empty the dishwasher"},{"assignee":"Unassigned","delegateName":"","detail":"Republic Services picks up Thursdays, usually by 9:30 AM. Bins out Wednesday night or first thing Thursday; bins back in after pickup.","done":false,"id":18,"section":"weekly","sortOrder":0,"title":"Trash to the curb — Thursday"},{"assignee":"Unassigned","delegateName":"","detail":"Test and dose the water on the weekly cycle — sanitizer and balance per the products you keep at the cabin.","done":false,"id":19,"section":"weekly","sortOrder":1,"title":"Hot tub treatment"},{"assignee":"Unassigned","delegateName":"","detail":"Quick look weekly — rinse if they're loading up; the full wash is monthly, below.","done":false,"id":20,"section":"weekly","sortOrder":2,"title":"Check the hot tub filters"},{"assignee":"Unassigned","delegateName":"","detail":"Broom the deck boards and steps, then a long-handled brush or broom for webs under the eaves and around the porch light.","done":false,"id":21,"section":"weekly","sortOrder":3,"title":"Sweep the outside deck and clear spider webs from the eaves"},{"assignee":"Unassigned","delegateName":"","detail":"A pass along your stretch of street frontage — litter, fallen branches, anything that blew in.","done":false,"id":22,"section":"weekly","sortOrder":4,"title":"Street cleanup"},{"assignee":"Unassigned","delegateName":"","detail":"Leftovers past their day out, condiments checked, a wipe of the sticky shelf.","done":false,"id":23,"section":"weekly","sortOrder":5,"title":"Fridge tidy and food check"},{"assignee":"Unassigned","delegateName":"","detail":"Restock the inside pile from the woodpile so a cold evening never starts with a trip outside in the dark.","done":false,"id":24,"section":"weekly","sortOrder":6,"title":"Bring in firewood and top up kindling"},{"assignee":"Unassigned","delegateName":"","detail":"Filters out, proper wash and rinse, back in once clean. (The weekly item is just the check — this is the wash.)","done":false,"id":25,"section":"monthly","sortOrder":0,"title":"Hot tub filter wash"},{"assignee":"Unassigned","delegateName":"","detail":"Swap it if it's grey. Note the size on the list here once, so replacements are a grab-and-go: size ______.","done":false,"id":26,"section":"monthly","sortOrder":1,"title":"Check the HVAC filter"},{"assignee":"Unassigned","delegateName":"","detail":"Keeps traps from drying out and catches a slow drip while it's still a drip.","done":false,"id":27,"section":"monthly","sortOrder":2,"title":"Run water in rarely used drains and check under sinks"},{"assignee":"Unassigned","delegateName":"","detail":"Read the tank gauge; order a fill before it becomes urgent — especially heading into winter.","done":false,"id":28,"section":"monthly","sortOrder":3,"title":"Check the propane level"},{"assignee":"Unassigned","delegateName":"","detail":"Button-test each one; swap batteries once a year whether they need it or not.","done":false,"id":29,"section":"monthly","sortOrder":4,"title":"Test smoke and CO alarms"},{"assignee":"Unassigned","delegateName":"","detail":"The 10-inch sediment stage on Cabin Buddy's schedule. Note the date changed here once it's a habit: last changed ______.","done":false,"id":30,"section":"quarterly","sortOrder":0,"title":"Change the cabin water filtration filters"},{"assignee":"Unassigned","delegateName":"","detail":"Needles hold moisture against the roof and are fuel in fire season — quarterly keeps the job small.","done":false,"id":31,"section":"quarterly","sortOrder":1,"title":"Clear gutters and roof valleys of pine needles"},{"assignee":"Unassigned","delegateName":"","detail":"Loose boards, wobbly rails, popped fasteners on the Trex — fix or move it to Open Items below.","done":false,"id":32,"section":"quarterly","sortOrder":2,"title":"Inspect the deck, steps, and railings"},{"assignee":"Unassigned","delegateName":"","detail":"Spring into early summer: weeds and dry grass cut back around the cabin for defensible space, before it cures.","done":false,"id":33,"section":"seasonal","sortOrder":0,"title":"Fire-season weed clearance"},{"assignee":"Unassigned","delegateName":"","detail":"Fall and winter, when leaves are down: pile and burn on permissible burn days only, piles attended, cleared ground around them.","done":false,"id":34,"section":"seasonal","sortOrder":1,"title":"Leaf burn piles"},{"assignee":"Unassigned","delegateName":"","detail":"Season's wood in and under cover, kindling box filled, inside rack ready.","done":false,"id":35,"section":"seasonal","sortOrder":2,"title":"Woodpile: stack, split, and cover before winter"},{"assignee":"Unassigned","delegateName":"","detail":"Hoses drained and stored, hose bibs covered, pipes in cold spots checked before the first hard freeze.","done":false,"id":36,"section":"seasonal","sortOrder":3,"title":"Freeze prep in the fall"},{"assignee":"Unassigned","delegateName":"","detail":"Cushions and anything that suffers in winter weather stored; brought back out in spring.","done":false,"id":37,"section":"seasonal","sortOrder":4,"title":"Deck furniture in / out with the seasons"},{"assignee":"Unassigned","delegateName":"","detail":"Flue swept if it's due, ash cleared, door seals looked at — before the first fire, not after.","done":false,"id":38,"section":"seasonal","sortOrder":5,"title":"Chimney and stove check before wood-burning season"},{"assignee":"Unassigned","delegateName":"","detail":"Anything that won't keep goes to Lenwood or out. Nothing left to become a science project.","done":false,"id":39,"section":"departure","sortOrder":0,"title":"Fridge: perishables out, spills wiped"},{"assignee":"Unassigned","delegateName":"","detail":"If it isn't a Thursday, bagged trash goes where critters can't get it — never left in the kitchen.","done":false,"id":40,"section":"departure","sortOrder":1,"title":"Trash and recycling out; no food waste left inside"},{"assignee":"Unassigned","delegateName":"","detail":"No clean dishes sitting in the machine, no wet laundry in the washer.","done":false,"id":41,"section":"departure","sortOrder":2,"title":"Dishwasher and laundry empty"},{"assignee":"Unassigned","delegateName":"","detail":"A dose before you go and the cover latched, so you come back to clear water.","done":false,"id":42,"section":"departure","sortOrder":3,"title":"Hot tub treated, cover on and secured"},{"assignee":"Unassigned","delegateName":"","detail":"Ecobee “Main Floor” — heat low enough to save propane, high enough to protect pipes in winter.","done":false,"id":43,"section":"departure","sortOrder":4,"title":"Thermostat to the away setting"},{"assignee":"Unassigned","delegateName":"","detail":"Ash cold to the touch before you close up.","done":false,"id":44,"section":"departure","sortOrder":5,"title":"Stove and fireplace cold; flue as you leave it"},{"assignee":"Unassigned","delegateName":"","detail":"A full lap — including the kitchen window (see Open Items) and the deck slider.","done":false,"id":45,"section":"departure","sortOrder":6,"title":"Windows closed and locked; doors locked"},{"assignee":"Unassigned","delegateName":"","detail":"Main shutoff or faucets — write your agreed routine here once you've settled it: ______________________.","done":false,"id":46,"section":"departure","sortOrder":7,"title":"Water left the way you want it"},{"assignee":"Unassigned","delegateName":"","detail":"Get a clear photo of the leak at the pressure tank and send it to Mike McGee so he can see what he's dealing with before a visit.","done":false,"id":47,"section":"open","sortOrder":0,"title":"Pressure-tank leak — photo for Mike McGee"},{"assignee":"Unassigned","delegateName":"","detail":"Free it up or get it repaired — it should open, close, and lock without a fight.","done":false,"id":48,"section":"open","sortOrder":1,"title":"Sticky kitchen window"},{"assignee":"Unassigned","delegateName":"","detail":"Follow up with Hockaday Heating & Air Conditioning (Pine Grove) on the outstanding HVAC item and get the next step scheduled.","done":false,"id":49,"section":"open","sortOrder":2,"title":"HVAC follow-up with Hockaday"},{"assignee":"Unassigned","delegateName":"","detail":"One-off wash — inside the open items list so it doesn't become a recurring argument.","done":false,"id":50,"section":"open","sortOrder":3,"title":"Car wash"}];
 
-var state = { tasks: SEED_TASKS.slice(), rev: 0 };
+var state = { tasks: SEED_TASKS.slice(), log: [], rev: 0 };
 var live = false;
 var filters = { sec: 'all', who: 'all' };
 var editingId = null;
@@ -340,6 +360,8 @@ function taskRow(t) {
   html += '<input type="checkbox" data-act="toggle" aria-label="Check off: ' + esc(t.title) + '"' + (t.done ? ' checked' : '') + dis + '>';
   html += '<div><div class="task-title">' + esc(t.title) + '</div>';
   if (t.detail) html += '<div class="task-detail">' + esc(t.detail) + '</div>';
+  var ld = lastDoneFor(t.id);
+  if (ld) html += '<div class="last-done">Last done · <strong>' + esc(fmtWhen(ld)) + '</strong></div>';
   html += '</div></div>';
   html += '<div class="who-col"><span class="who-lbl">Who</span>';
   html += '<select data-act="who" aria-label="Who does this task"' + dis + '>' + whoOptions(t.assignee) + '</select>';
@@ -390,8 +412,26 @@ function renderList() {
   root.innerHTML = html;
 }
 
+function renderActivity() {
+  var root = document.getElementById('activity-root');
+  if (!state.log.length) {
+    root.innerHTML = '<p class="activity-empty">Nothing checked off yet — the history builds as you use the list.</p>';
+    return;
+  }
+  var entries = state.log.slice(-15).reverse();
+  var html = '<ul class="activity">';
+  entries.forEach(function (e) {
+    html += '<li><span class="mark">' + (e.action === 'done' ? '☑' : '↩') + '</span>' +
+      '<span class="what"><span class="t">' + esc(e.title) + '</span> — ' + (e.action === 'done' ? 'done' : 'marked not done') +
+      ' · Who: ' + esc(whoLabel(e)) + '</span>' +
+      '<span class="when">' + esc(fmtWhen(e.at)) + '</span></li>';
+  });
+  html += '</ul>';
+  root.innerHTML = html;
+}
+
 function render() {
-  renderPills(); renderShowing(); renderList();
+  renderPills(); renderShowing(); renderList(); renderActivity();
   if (pendingDelegateFocus !== null) {
     var inp = document.querySelector('li.task[data-id="' + pendingDelegateFocus + '"] .delegate-name');
     if (inp && document.activeElement !== inp) inp.focus();
@@ -417,7 +457,23 @@ function renderSync() {
 /* ---------------- server ---------------- */
 function adopt(serverState) {
   if (!serverState || !Array.isArray(serverState.tasks)) return;
-  state = { tasks: serverState.tasks, rev: serverState.rev || 0 };
+  state = { tasks: serverState.tasks, log: Array.isArray(serverState.log) ? serverState.log : [], rev: serverState.rev || 0 };
+}
+var DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fmtWhen(iso) {
+  var d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  var hh = d.getHours() % 12 || 12, mm = ('0' + d.getMinutes()).slice(-2), ap = d.getHours() >= 12 ? 'PM' : 'AM';
+  return DAYS[d.getDay()] + ' ' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ', ' + hh + ':' + mm + ' ' + ap;
+}
+function lastDoneFor(id) {
+  var found = null;
+  state.log.forEach(function (e) { if (e.taskId === id && e.action === 'done') found = e.at; });
+  return found;
+}
+function whoLabel(e) {
+  return e.assignee === 'Delegate' ? ('Delegate: ' + (e.delegateName || '?')) : e.assignee;
 }
 function loadState() {
   return fetch(API + '/checklistGet', { cache: 'no-store' })
@@ -464,7 +520,17 @@ function mutate(op) {
 function applyLocal(op) {
   var tasks = state.tasks.map(function (t) { return Object.assign({}, t); });
   function find(id) { return tasks.find(function (t) { return t.id === id; }); }
-  if (op.op === 'toggle') { var t1 = find(op.id); if (t1) t1.done = op.done; }
+  if (op.op === 'toggle') {
+    var t1 = find(op.id);
+    if (t1) {
+      t1.done = op.done;
+      state.log = state.log.concat({
+        taskId: t1.id, title: t1.title, action: op.done ? 'done' : 'undone',
+        assignee: t1.assignee, delegateName: t1.assignee === 'Delegate' ? t1.delegateName : '',
+        at: new Date().toISOString()
+      });
+    }
+  }
   if (op.op === 'assign') { var t2 = find(op.id); if (t2) { t2.assignee = op.assignee; t2.delegateName = op.assignee === 'Delegate' ? (op.delegateName || '') : ''; } }
   if (op.op === 'clearChecks') { tasks.forEach(function (t) { t.done = false; }); }
   if (op.op === 'remove') { tasks = tasks.filter(function (t) { return t.id !== op.id; }); }
