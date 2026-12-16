@@ -326,7 +326,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261216.1512';
+var BUILD = '20261216.2357';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
@@ -736,6 +736,16 @@ document.getElementById('search-clear').addEventListener('click', function () {
   this.hidden = true;
   render();
   inp.focus();
+});
+/* Cmd-F (macOS) / Ctrl-F (Windows) focuses the text filter instead of
+   the browser's native find — fleet standing rule (Dave, 2026-12-16). */
+document.addEventListener('keydown', function (e) {
+  if ((e.metaKey || e.ctrlKey) && (e.key === 'f' || e.key === 'F')) {
+    e.preventDefault();
+    var inp = document.getElementById('search-input');
+    inp.focus();
+    inp.select();
+  }
 });
 document.addEventListener('click', function (e) {
   if (!e.target.closest('.sum-menu-wrap')) closeSumMenus();
