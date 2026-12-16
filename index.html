@@ -326,7 +326,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261215.2156';
+var BUILD = '20261216.0918';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
@@ -378,6 +378,21 @@ function clearAllFilters() {
   if (inp) inp.value = '';
   var clr = document.getElementById('search-clear');
   if (clr) clr.hidden = true;
+}
+
+/* Filter-criteria changes land the top of the results at the top of the
+   viewport, just under the sticky toolbar — the database-page landing
+   pattern (Dave, Dec 16, 2026). The toolbar's height is measured live
+   after the render, since the Showing row can change height with the
+   filters; its sticky top offset is 10px, plus a 12px breathing margin.
+   Typing in the search box and the search ✕ never scroll (fleet rule) —
+   this is called only from the pill, menu, and reset handlers. */
+function landOnResults() {
+  var root = document.getElementById('list-root');
+  var bar = document.getElementById('toolbar');
+  if (!root || !bar) return;
+  var y = root.getBoundingClientRect().top + window.pageYOffset - bar.offsetHeight - 22;
+  window.scrollTo(0, Math.max(0, y));
 }
 
 var toastTimer = null;
@@ -459,7 +474,7 @@ function renderShowing() {
     '<span class="count">· ' + vis.length + (vis.length === 1 ? ' item' : ' items') + '</span>' +
     (filtered ? '<button type="button" class="show-everything" id="show-everything">Show everything</button>' : '');
   var btn = document.getElementById('show-everything');
-  if (btn) btn.addEventListener('click', function () { clearAllFilters(); render(); });
+  if (btn) btn.addEventListener('click', function () { clearAllFilters(); render(); landOnResults(); });
   el.querySelectorAll('[data-menu-btn]').forEach(function (b) {
     b.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -475,6 +490,7 @@ function renderShowing() {
       var v = b.getAttribute('data-value');
       if (kind === 'sec') filters.sec = v; else filters.who = v;
       render();
+      landOnResults();
     });
   });
   var done = vis.filter(function (t) { return t.done; }).length;
@@ -535,7 +551,7 @@ function renderList() {
     if (filters.who !== 'all') blockers.push('Who: ' + esc(filters.who));
     root.innerHTML = '<div class="empty-note"><p>No items match ' + blockers.join(' · ') + '.</p>' +
       '<button type="button" class="btn" id="empty-show-everything">Show everything</button></div>';
-    document.getElementById('empty-show-everything').addEventListener('click', function () { clearAllFilters(); render(); });
+    document.getElementById('empty-show-everything').addEventListener('click', function () { clearAllFilters(); render(); landOnResults(); });
     return;
   }
   var html = '';
@@ -695,12 +711,14 @@ document.getElementById('section-pills').addEventListener('click', function (e) 
   var v = b.getAttribute('data-sec');
   filters.sec = (filters.sec === v || v === 'all') ? 'all' : v;
   render();
+  landOnResults();
 });
 document.getElementById('who-pills').addEventListener('click', function (e) {
   var b = e.target.closest('[data-who]'); if (!b) return;
   var v = b.getAttribute('data-who');
   filters.who = (filters.who === v || v === 'all') ? 'all' : v;
   render();
+  landOnResults();
 });
 document.getElementById('search-input').addEventListener('input', function () {
   filters.text = this.value;
