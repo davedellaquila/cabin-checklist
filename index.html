@@ -326,7 +326,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261216.0918';
+var BUILD = '20261216.1512';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
@@ -529,6 +529,10 @@ function taskRow(t) {
       '<input type="text" id="edit-title-' + t.id + '" data-edit="title" value="' + esc(t.title) + '">' +
       '<label for="edit-detail-' + t.id + '">Detail</label>' +
       '<textarea id="edit-detail-' + t.id + '" data-edit="detail" rows="2">' + esc(t.detail) + '</textarea>' +
+      '<label for="edit-section-' + t.id + '">Section</label>' +
+      '<select id="edit-section-' + t.id + '" data-edit="section">' +
+      SECTIONS.map(function (s) { return '<option value="' + s.key + '"' + (s.key === t.section ? ' selected' : '') + '>' + esc(s.label) + '</option>'; }).join('') +
+      '</select>' +
       '<div class="row-btns"><button type="button" class="btn solid" data-act="save-edit">Save</button>' +
       '<button type="button" class="btn" data-act="cancel-edit">Cancel</button></div></div>';
   }
@@ -751,8 +755,16 @@ document.getElementById('list-root').addEventListener('click', function (e) {
     var title = li.querySelector('[data-edit="title"]').value.trim();
     var detail = li.querySelector('[data-edit="detail"]').value.trim();
     if (!title) { toast('The item needs a title.'); return; }
+    var newSec = li.querySelector('[data-edit="section"]').value;
+    var ord = t.sortOrder;
+    if (newSec !== t.section) {
+      /* A moved item lands at the end of its new section; id, assignee,
+         done state, and history are untouched. */
+      ord = state.tasks.filter(function (x) { return x.section === newSec; })
+        .reduce(function (m, x) { return Math.max(m, x.sortOrder || 0); }, -1) + 1;
+    }
     editingId = null;
-    send({ op: 'upsert', task: { id: t.id, section: t.section, title: title, detail: detail, assignee: t.assignee, delegateName: t.delegateName, done: t.done, sortOrder: t.sortOrder } });
+    send({ op: 'upsert', task: { id: t.id, section: newSec, title: title, detail: detail, assignee: t.assignee, delegateName: t.delegateName, done: t.done, sortOrder: ord } });
   }
   if (act === 'remove') { confirmRemoveId = id; editingId = null; render(); }
   if (act === 'cancel-remove') { confirmRemoveId = null; render(); }
