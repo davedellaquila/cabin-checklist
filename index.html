@@ -326,10 +326,9 @@
 
 <script>
 'use strict';
-var BUILD = '20261216.2357';
+var BUILD = '20261217.0749';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
-  { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' },
   { key: 'spot',      label: 'Spot it — do it then', tag: 'As needed',             intro: 'Not on a schedule — when you see it, do it then, while it is still small.' },
   { key: 'daily',     label: "Every day you're here", tag: 'Daily reset',          intro: 'The small resets that keep a cabin day feeling caught up.' },
   { key: 'weekly',    label: 'Weekly',               tag: 'Every week',            intro: 'Once a week while you are here — trash, water, wood, and a look around.' },
@@ -337,7 +336,8 @@ var SECTIONS = [
   { key: 'quarterly', label: 'Quarterly',            tag: 'Four times a year',     intro: 'The slow systems — filters, gutters, the deck — four times a year keeps each job small.' },
   { key: 'seasonal',  label: 'Seasonal',             tag: 'By the season',         intro: 'Timed to the Sierra year — fire season, freeze season, wood season.' },
   { key: 'departure', label: 'Before you leave',     tag: 'Closing up',            intro: 'Closing up so the next arrival is an easy one.' },
-  { key: 'open',      label: 'Open items',           tag: 'One-offs — not recurring', intro: '' }
+  { key: 'open',      label: 'Open items',           tag: 'One-offs — not recurring', intro: '' },
+  { key: 'arrival',   label: 'On arrival',           tag: 'Opening up',            intro: 'First pass when you walk in — air, water, smells, and anything the house did while you were away.' }
 ];
 var WHO_ALL = 'Anyone';
 var ASSIGNEES = ['Dave', 'Nan', 'Either of us', 'Delegate', 'Unassigned'];
