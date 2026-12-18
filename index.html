@@ -326,7 +326,7 @@
 
 <script>
 'use strict';
-var BUILD = '20261217.0749';
+var BUILD = '20261217.1605';
 var API = 'https://us-central1-buddy-server-40a5a.cloudfunctions.net';
 var SECTIONS = [
   { key: 'spot',      label: 'Spot it — do it then', tag: 'As needed',             intro: 'Not on a schedule — when you see it, do it then, while it is still small.' },
@@ -728,6 +728,12 @@ document.getElementById('search-input').addEventListener('input', function () {
   filters.text = this.value;
   document.getElementById('search-clear').hidden = !this.value;
   render();
+});
+/* Enter/Return in the text filter lands on the top of the results, the
+   same landing a pill change uses (Dave, Dec 17, 2026). Typing itself
+   still never scrolls, and neither does the search ✕. */
+document.getElementById('search-input').addEventListener('keydown', function (e) {
+  if (e.key === 'Enter') { e.preventDefault(); landOnResults(); }
 });
 document.getElementById('search-clear').addEventListener('click', function () {
   var inp = document.getElementById('search-input');
